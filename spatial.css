@@ -30,7 +30,7 @@ h1, h2, h3, h4 { font-family: "Outfit", system-ui, sans-serif; line-height: 1.05
 /* ---------- the space behind everything ---------- */
 .space { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .space .light {
-  position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; will-change: transform;
+  position: absolute; border-radius: 50%; opacity: .55; will-change: transform;
   animation: drift 26s ease-in-out infinite alternate;
 }
 .space .l1 { width: 60vmax; height: 60vmax; left: -15vmax; top: -20vmax; background: radial-gradient(circle, #ff5a36 0%, transparent 65%); }

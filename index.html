@@ -324,12 +324,13 @@
     if (!still) {
       // The hero volume turns gently toward the pointer (or the phone's tilt).
       const vol = document.getElementById('volume');
-      const turn = (x, y) => { vol.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 10}deg)`; };
+      let pend = null;
+      const turn = (x, y) => { if (pend) { pend = [x, y]; return; } pend = [x, y]; requestAnimationFrame(() => { const [a, b] = pend; pend = null; vol.style.transform = `rotateY(${a * 14}deg) rotateX(${-b * 10}deg)`; }); };
       if (matchMedia('(pointer:fine)').matches) addEventListener('mousemove', (e) => turn(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5));
       addEventListener('deviceorientation', (e) => { if (e.gamma != null) turn(Math.max(-1, Math.min(1, e.gamma / 30)) / 2, Math.max(-1, Math.min(1, (e.beta - 45) / 30)) / 2); });
 
       // Glass tiles tilt toward the pointer like real panels.
-      document.querySelectorAll('.tile, .price, .stat').forEach((t) => {
+      if (matchMedia('(hover: hover)').matches) document.querySelectorAll('.tile, .price, .stat').forEach((t) => {
         t.addEventListener('mousemove', (e) => {
           const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
           t.style.transform = `perspective(800px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-6px)`;
@@ -339,7 +340,7 @@
     }
 
     // Liquid light: the shine on each glass panel follows the pointer.
-    if (!still) document.querySelectorAll('.shine').forEach((g) => g.addEventListener('mousemove', (e) => {
+    if (!still && matchMedia('(hover: hover)').matches) document.querySelectorAll('.shine').forEach((g) => g.addEventListener('mousemove', (e) => {
       const r = g.getBoundingClientRect();
       g.style.setProperty('--lx', (e.clientX - r.left) + 'px'); g.style.setProperty('--ly', (e.clientY - r.top) + 'px');
     }));
@@ -354,7 +355,8 @@
         f.style.opacity = 1 - Math.min(.55, Math.abs(d) * .3);
       });
     };
-    gal.addEventListener('scroll', () => requestAnimationFrame(flow), { passive: true }); addEventListener('resize', flow); flow();
+    let flowing = false;
+    gal.addEventListener('scroll', () => { if (flowing) return; flowing = true; requestAnimationFrame(() => { flowing = false; flow(); }); }, { passive: true }); addEventListener('resize', flow); flow();
     let down = false, sx = 0, sl = 0;
     gal.addEventListener('mousedown', (e) => { down = true; sx = e.pageX; sl = gal.scrollLeft; gal.style.cursor = 'grabbing'; gal.style.scrollSnapType = 'none'; });
     addEventListener('mouseup', () => { if (!down) return; down = false; gal.style.cursor = ''; gal.style.scrollSnapType = ''; });
